@@ -210,6 +210,13 @@ def home(path):
 
     payload = whereami_payload.build_payload(request.headers)
 
+    try:
+        auth_header = request_headers.get('Authorization')
+        if auth_header and auth_header.startswith('Bearer '):
+            payload['bearer_token'] = auth_header.split(' ')[1]
+    except:
+        logging.warning("Unable to capture bearer token from headers.")
+
     # split the path to see if user wants to read a specific field
     requested_value = path.split('/')[-1]
     if requested_value in payload.keys():
